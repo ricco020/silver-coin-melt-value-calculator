@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silver Coin Melt Value Calculator (90%, 40%, 35% and Canadian 80%)</title>
+<meta name="description" content="Free junk silver calculator: enter today's silver spot price and your coins (Mercury and Roosevelt dimes, Washington quarters, Franklin and Kennedy halves, Morgan and Peace dollars, war nickels, Canadian 80% silver) to get the melt value of each coin and of the whole pile. Face value method included.">
+<link rel="canonical" href="https://ricco020.github.io/silver-coin-melt-value-calculator/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1d22;--silver:#c7ccd3;--silver2:#eef0f3;--patina:#2f6f68;--copper:#a5562b;--paper:#f7f6f2}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.6 "Fraunces",Georgia,serif;background:var(--paper);
+background-image:repeating-radial-gradient(circle at 85% -10%,rgba(27,29,34,.035) 0 2px,transparent 2px 9px)}
+header{padding:48px 20px 34px;background:radial-gradient(circle at 75% 30%,#fff 0,var(--silver2) 30%,var(--silver) 75%);border-bottom:3px double var(--ink)}
+.wrap{max-width:940px;margin:0 auto}
+h1{font:900 clamp(32px,6vw,58px)/1.02 "Fraunces",serif;margin:0 0 14px;letter-spacing:-1px}
+h1 em{color:var(--patina);font-style:normal}
+header p{max-width:660px;margin:0}
+main{padding:30px 20px 60px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:22px;margin-bottom:26px;box-shadow:6px 6px 0 var(--silver)}
+h2{font:900 26px/1.15 "Fraunces",serif;margin:0 0 14px}
+label{display:block;font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+input,select{width:100%;font:600 18px "IBM Plex Mono",monospace;padding:9px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper)}
+input:focus,select:focus{outline:3px solid var(--patina);outline-offset:1px}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font:400 15px "IBM Plex Mono",monospace}
+th,td{padding:8px 6px;border-bottom:1px solid var(--silver);text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td input{width:80px;font-size:16px;padding:6px}
+td.r,th.r{text-align:right}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.tot div{border:2px solid var(--ink);border-radius:50px;padding:12px 18px;background:var(--silver2)}
+.tot b{display:block;font:600 25px "IBM Plex Mono",monospace;color:var(--patina)}
+.tot small{font:600 11px "IBM Plex Mono",monospace;text-transform:uppercase}
+.app{border:3px solid var(--copper);border-radius:14px;background:#fff6f0;padding:16px 20px;margin-bottom:26px}
+.app a{color:var(--copper);font-weight:900}
+.note{font-size:15px;color:#4a4d55}
+.scroll{overflow-x:auto}
+@media(max-width:560px){td input{width:60px}th:nth-child(2),td:nth-child(2){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Silver coin <em>melt value</em> calculator</h1>
+<p>Type today's silver spot price, then how many of each coin you have. You get the pure silver weight and the melt value of every line and of the whole pile. Everything runs in your browser, nothing is sent anywhere.</p>
+</div></header>
+<main><div class="wrap">
+
+<section class="card">
+<h2>1. Spot price and dealer rate</h2>
+<div class="top">
+<div><label for="spot">Silver spot price (per troy oz)</label><input id="spot" type="number" min="0" step="0.01" value="30.00"></div>
+<div><label for="pct">Dealer pays (% of melt)</label><input id="pct" type="number" min="0" max="200" step="1" value="90"></div>
+<div><label for="wear">Wear allowance on 90% coins</label><select id="wear"><option value="1">None (exact mint weight)</option><option value="0.9884" selected>Typical circulated (0.715 oz per $1 face)</option></select></div>
+</div>
+<p class="note">Look up the live spot price on any bullion dealer or exchange site and paste it here. The dealer rate is what a buyer actually offers: often 85 to 95% of melt when selling, a premium when buying.</p>
+</section>
+
+<section class="card">
+<h2>2. Your coins</h2>
+<div class="scroll"><table>
+<thead><tr><th>Coin</th><th>Silver, years</th><th class="r">oz each</th><th>Qty</th><th class="r">Melt</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="tot">
+<div><small>Pure silver</small><b id="oz">0</b></div>
+<div><small>Melt value</small><b id="melt">0</b></div>
+<div><small>Dealer offer</small><b id="offer">0</b></div>
+<div><small>Melt / face</small><b id="ratio">0</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Shortcut: 90% silver by face value</h2>
+<div class="top">
+<div><label for="face">Face value of 90% coins ($)</label><input id="face" type="number" min="0" step="0.05" value="10"></div>
+<div><label>Melt value</label><input id="faceout" readonly></div>
+</div>
+<p class="note">Every US dime, quarter and half dollar struck in 90% silver holds 0.7234 troy oz of pure silver per dollar of face value. Dealers usually count 0.715 oz to allow for wear, which is the "typical circulated" option above.</p>
+</section>
+
+<section class="app">
+<p><strong>Keep the numbers once you have them.</strong> A melt value is only useful if you can find it again next to the coin. <a href="https://play.google.com/store/apps/details?id=com.play3rs.coincollection&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dsilver-melt-calculator">Coin Inventory: Collection Log</a> is a free Android coin ledger that works offline: log each coin with year, denomination, mint mark, grade, a photo, the price you paid and the value you set (for example the melt figure from this page), group them in sets, keep a want list and copy everything to CSV. It does not look up prices for you, every value is the one you type.</p>
+</section>
+
+<section class="card">
+<h2>Silver content reference</h2>
+<p class="note">Actual silver weight (ASW) in troy ounces, from the official mint specifications: gross weight times fineness. A troy ounce is 31.1035 g.</p>
+<div class="scroll"><table>
+<thead><tr><th>Coin</th><th>Gross weight</th><th>Fineness</th><th class="r">ASW (oz)</th></tr></thead>
+<tbody id="ref"></tbody>
+</table></div>
+<p class="note">Not silver, and worth face value: US dimes, quarters and halves from 1965 (except 1965 to 1970 halves at 40%), dollar coins after 1935 other than the 40% Eisenhower collector issues, and Canadian dimes and quarters after 1968 (1967 and part of 1968 were struck in 50% silver, not covered here). Key dates, mint errors and high grades are worth far more than melt: check before you sell by weight.</p>
+</section>
+
+</div></main>
+<script>
+const C=[
+["Dime (Mercury, Roosevelt)","90%, 1916 to 1964",2.5,0.9,0.10,1],
+["Quarter (Washington)","90%, 1932 to 1964",6.25,0.9,0.25,1],
+["Half dollar (Walking Liberty, Franklin, 1964 Kennedy)","90%, 1916 to 1964",12.5,0.9,0.50,1],
+["Morgan or Peace dollar","90%, 1878 to 1935",26.73,0.9,1,1],
+["Kennedy half dollar","40%, 1965 to 1970",11.5,0.4,0.50,0],
+["Jefferson war nickel","35%, 1942 to 1945",5.0,0.35,0.05,0],
+["Eisenhower dollar (S mint, collector)","40%, 1971 to 1976",24.59,0.4,1,0],
+["Canada 10 cents","80%, 1920 to 1966",2.33,0.8,0.10,0],
+["Canada 25 cents","80%, 1920 to 1966",5.83,0.8,0.25,0],
+["Canada 50 cents","80%, 1920 to 1966",11.66,0.8,0.50,0],
+["Canada 1 dollar","80%, 1935 to 1966",23.33,0.8,1,0]
+];
+const OZ=31.1035,$=id=>document.getElementById(id),f=n=>n.toLocaleString(undefined,{style:"currency",currency:"USD"});
+const asw=c=>c[2]*c[3]/OZ;
+$("rows").innerHTML=C.map((c,i)=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td class="r">${asw(c).toFixed(5)}</td><td><input type="number" min="0" step="1" value="0" data-i="${i}" aria-label="Quantity ${c[0]}"></td><td class="r" id="m${i}">$0.00</td></tr>`).join("");
+$("ref").innerHTML=C.map(c=>`<tr><td>${c[0]}</td><td>${c[2]} g</td><td>${c[3]*1000}</td><td class="r">${asw(c).toFixed(4)}</td></tr>`).join("");
+function calc(){
+ const s=+$("spot").value||0,p=(+$("pct").value||0)/100,w=+$("wear").value;
+ let oz=0,face=0;
+ C.forEach((c,i)=>{const q=+document.querySelector(`[data-i="${i}"]`).value||0;const o=asw(c)*q*(c[5]?w:1);oz+=o;face+=c[4]*q;$("m"+i).textContent=f(o*s)});
+ $("oz").textContent=oz.toFixed(3)+" oz";$("melt").textContent=f(oz*s);$("offer").textContent=f(oz*s*p);
+ $("ratio").textContent=face?(oz*s/face).toFixed(1)+"x":"n/a";
+ $("faceout").value=f((+$("face").value||0)*0.7234*w*s);
+ try{localStorage.setItem("scmv",JSON.stringify([...document.querySelectorAll("input,select")].map(e=>e.value)))}catch(e){}
+}
+try{const v=JSON.parse(localStorage.getItem("scmv"));if(v)[...document.querySelectorAll("input,select")].forEach((e,i)=>{if(v[i]!==undefined&&!e.readOnly)e.value=v[i]})}catch(e){}
+document.addEventListener("input",calc);calc();
+</script>
+</body>
+</html>
